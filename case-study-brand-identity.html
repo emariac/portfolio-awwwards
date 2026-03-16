@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brand Identity — Elisa Cose</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Arial Black', 'Arial', sans-serif;
+      background: #fff;
+      color: #000;
+      overflow-x: hidden;
+    }
+
+    /* ── Lightbox ── */
+    #lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.92);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    #lightbox.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+    #lightbox img {
+      max-width: 100%;
+      max-height: 90vh;
+      border-radius: 16px;
+      object-fit: contain;
+      transform: scale(0.92);
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    #lightbox.open img {
+      transform: scale(1);
+    }
+    #lightbox-close {
+      position: absolute;
+      top: 20px;
+      right: 24px;
+      background: rgba(255,255,255,0.12);
+      border: none;
+      color: #fff;
+      font-size: 20px;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+    #lightbox-close:hover { background: rgba(255,255,255,0.22); }
+
+    /* Clickable case study images */
+    .cs-zoomable {
+      cursor: zoom-in;
+      transition: opacity 0.2s;
+    }
+    .cs-zoomable:hover { opacity: 0.88; }
+
+    /* ── Back nav ── */
+    .cs-nav {
+      position: fixed;
+      top: 24px;
+      left: 24px;
+      z-index: 100;
+    }
+    .cs-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: #000;
+      background: #ebebeb;
+      border-radius: 999px;
+      padding: 10px 18px;
+      transition: background 0.2s;
+    }
+    .cs-back:hover { background: #ddd; }
+    .cs-back svg { width: 12px; height: 12px; }
+
+    /* ── Hero ── */
+    .cs-hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 40px 28px;
+      background: #f5c842;
+    }
+    .cs-tag {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.45);
+      margin-bottom: 16px;
+    }
+    .cs-title {
+      font-size: clamp(52px, 13vw, 140px);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -0.05em;
+      line-height: 0.88;
+      color: #000;
+    }
+    .cs-meta {
+      display: flex;
+      gap: 40px;
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(0,0,0,0.15);
+    }
+    .cs-meta-item { display: flex; flex-direction: column; gap: 4px; }
+    .cs-meta-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.4);
+    }
+    .cs-meta-value {
+      font-size: 13px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+    }
+
+    /* ── Body sections ── */
+    .cs-body { padding: 80px 28px 120px; max-width: 900px; }
+
+    .cs-section { margin-bottom: 72px; }
+    .cs-section-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #999;
+      margin-bottom: 16px;
+    }
+    .cs-section-text {
+      font-size: clamp(15px, 2vw, 18px);
+      font-weight: 700;
+      line-height: 1.6;
+      color: #333;
+    }
+
+    /* Placeholder image blocks */
+    .cs-image {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #e8e8e8;
+      border-radius: 20px;
+      margin: 40px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cs-image span {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #bbb;
+    }
+
+    /* Two-col image row */
+    .cs-image-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 40px 0;
+    }
+    .cs-image-row .cs-image { margin: 0; aspect-ratio: 4/3; }
+
+    /* ── Bottom Nav ── */
+    #bottom-nav {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      width: min(400px, calc(100vw - 40px));
+    }
+    .bnav-card {
+      background: #ebebeb;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.14), 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .bnav-links { overflow: hidden; height: 0; }
+    .bnav-link {
+      display: flex; align-items: center; gap: 16px;
+      padding: 14px 18px; text-decoration: none; color: #000;
+      transition: background 0.15s;
+    }
+    .bnav-link:hover { background: rgba(0,0,0,0.04); }
+    .bnav-link-thumb {
+      width: 52px; height: 52px; border-radius: 12px;
+      background: #d0d0d0; flex-shrink: 0;
+    }
+    .bnav-link-label {
+      font-size: clamp(26px, 7vw, 36px); font-weight: 900;
+      text-transform: uppercase; letter-spacing: -0.03em; line-height: 1;
+    }
+    .bnav-divider { height: 1px; background: #d8d8d8; margin: 0 18px; }
+    .bnav-bar {
+      display: flex; align-items: center;
+      justify-content: space-between; padding: 12px 16px;
+    }
+    .bnav-identity { display: flex; align-items: center; gap: 12px; }
+    .bnav-avatar {
+      width: 52px; height: 52px; border-radius: 14px; background: #fff;
+      flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+      font-size: 30px; line-height: 1; overflow: hidden;
+    }
+    .bnav-name {
+      display: block; font-size: 15px; font-weight: 900;
+      text-transform: uppercase; letter-spacing: -0.03em;
+      line-height: 1.05; color: #000;
+    }
+    .bnav-role { display: block; overflow: hidden; width: 160px; margin-top: 3px; }
+    .bnav-ticker-track { display: flex; width: max-content; animation: bnav-ticker 12s linear infinite; }
+    .bnav-ticker-track span {
+      font-size: 9px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.4px; color: #555; white-space: nowrap; padding-right: 28px;
+    }
+    @keyframes bnav-ticker {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .bnav-toggle {
+      background: none; border: none; cursor: pointer; padding: 6px;
+      display: flex; flex-direction: column; gap: 4px; align-items: flex-end;
+    }
+    .bnav-toggle span {
+      display: block; height: 2px; background: #000;
+      border-radius: 2px; transition: width 0.2s;
+    }
+    .bnav-toggle span:nth-child(1) { width: 22px; }
+    .bnav-toggle span:nth-child(2) { width: 16px; }
+    .bnav-toggle:hover span { width: 22px; }
+  </style>
+</head>
+<body>
+
+<nav class="cs-nav">
+  <a href="index.html" class="cs-back">
+    <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 2L4 6l4 4"/>
+    </svg>
+    Back
+  </a>
+</nav>
+
+<header class="cs-hero">
+  <p class="cs-tag">Product Design · Dec 2025</p>
+  <h1 class="cs-title">RECT APP<br>REDESIGN</h1>
+  <div class="cs-meta">
+    <div class="cs-meta-item">
+      <span class="cs-meta-label">Role</span>
+      <span class="cs-meta-value">Product Designer</span>
+    </div>
+    <div class="cs-meta-item">
+      <span class="cs-meta-label">Tools</span>
+      <span class="cs-meta-value">Figma</span>
+    </div>
+    <div class="cs-meta-item">
+      <span class="cs-meta-label">Year</span>
+      <span class="cs-meta-value">2025</span>
+    </div>
+  </div>
+</header>
+
+<main class="cs-body">
+
+  <div class="cs-section">
+    <p class="cs-section-label">Summary</p>
+    <p class="cs-section-text">Rect is a personalized nightlife discovery app that helps people find venues that actually match their music taste and vibe. Instead of relying on star ratings or whatever went viral on TikTok, Rect starts with what you like — your genres, your energy, your crowd — and recommends places that align with that.</p>
+  </div>
+
+  <div class="cs-image" style="background:none;padding:0;">
+    <img src="assets/6.jpg" alt="Rect App Redesign" style="width:100%;height:100%;object-fit:cover;border-radius:20px;display:block;">
+  </div>
+
+  <div class="cs-section">
+    <p class="cs-section-label">The Problem</p>
+    <p class="cs-section-text">Nightlife is driven by music. Two people can walk into the same club and have completely different experiences depending on what's playing and who shows up that night. But existing discovery platforms don't account for that. They rank venues like they're restaurants — they reward popularity and surface what's trending, not what aligns with you as an individual. There's no platform that says: "If you like house and Afrobeats and hate EDM, here's where you should go tonight." Rect starts with music taste because music is identity. And identity drives where people want to go out.</p>
+  </div>
+
+  <div class="cs-image" style="background:none;padding:0;">
+    <img class="cs-zoomable" src="assets/rect/people.png" alt="Rect — people" style="width:100%;height:100%;object-fit:cover;border-radius:20px;display:block;">
+  </div>
+
+  <div class="cs-section">
+    <p class="cs-section-label">The Process</p>
+    <p class="cs-section-text">Before designing Rect, I mapped how people actually decide where to go out. It's not analytical — it's emotional. You're thinking about music, energy, and whether the crowd feels like you. So instead of building Rect like a general search tool, I structured it around a simple progression: Taste → Discovery → Social Signal → Decision. Rect starts with music because music is identity. Genre preference becomes the anchor for personalization, shaping the venues a user sees from the start. The key design decision was replacing anonymous ratings with visible social signal — Rect shows who in your network has saved or logged a venue, making recommendations feel contextual and trustworthy.</p>
+  </div>
+
+  <div class="cs-image-row">
+    <div class="cs-image" style="background:none;padding:0;"><img class="cs-zoomable" src="assets/rect/Sign%20up%20--%20Create%20account.png" alt="Rect — sign up" style="width:100%;height:100%;object-fit:cover;border-radius:20px;display:block;"></div>
+    <div class="cs-image" style="background:none;padding:0;"><img class="cs-zoomable" src="assets/rect/Sign%20up%20--%20Select%20your%20preferences.png" alt="Rect — preferences" style="width:100%;height:100%;object-fit:cover;border-radius:20px;display:block;"></div>
+  </div>
+
+  <div class="cs-section">
+    <p class="cs-section-label">Decision Process: Search</p>
+    <p class="cs-section-text">One core design decision was balancing proximity with personalization. Rect first filters venues within a 0.5-mile radius — going out is situational, people usually want somewhere they can realistically get to. Within that radius, venues are ranked based on predicted preference, using previous ratings and saved behavior to refine results over time. Proximity determines relevance. Taste determines order. Instead of showing the "best" clubs in the city, Rect shows the best options for you, nearby.</p>
+  </div>
+
+  <div class="cs-image" style="background:none;padding:0;">
+    <img class="cs-zoomable" src="assets/rect/Discover.png" alt="Rect — discover" style="width:100%;height:100%;object-fit:cover;border-radius:20px;display:block;">
+  </div>
+
+  <div class="cs-section">
+    <p class="cs-section-label">Decision Process: Discovery</p>
+    <p class="cs-section-text">Because nightlife decisions are fast and emotional, I designed discovery as a vertical swipe-based feed. Users move through venues one at a time, similar to how they consume content on TikTok. Each card emphasises atmosphere first — imagery, vibe, and brief context — with a clear save action. As users interact, the ranking adapts, reinforcing the personalisation loop. The goal wasn't endless scrolling. It was reducing friction and making venue selection feel decisive.</p>
+  </div>
+
+  <div class="cs-image" style="background:none;padding:0;">
+    <img class="cs-zoomable" src="assets/rect/people%20scroll.png" alt="Rect — people scroll" style="width:100%;height:100%;object-fit:cover;border-radius:20px;display:block;">
+  </div>
+
+  <div class="cs-section">
+    <p class="cs-section-label">Visual Direction</p>
+    <p class="cs-section-text">Rect isn't designed for tourists looking for "bars near me." It's designed for users who care about taste. I chose a serif typeface for headlines to signal editorial credibility and cultural awareness — most nightlife apps lean into bold sans-serifs and loud graphics, I wanted Rect to feel more considered, closer to a magazine or curated guide than a party flyer. The overall UI leans minimal and restrained: dark backgrounds to mirror nightlife environments, strong image emphasis to prioritise atmosphere, limited colour use so venues feel cinematic rather than gamified. Rect's design avoids loud, neon club aesthetics. It positions itself as a cultural filter, not a promoter.</p>
+  </div>
+
+  <div class="cs-image" style="background:none;padding:0;">
+    <img class="cs-zoomable" src="assets/rect/ratings%20(1).png" alt="Rect — ratings" style="width:100%;height:100%;object-fit:cover;border-radius:20px;display:block;">
+  </div>
+
+</main>
+
+
+<!-- Lightbox -->
+<div id="lightbox">
+  <button id="lightbox-close" aria-label="Close">✕</button>
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<!-- Bottom Nav -->
+<div id="bottom-nav">
+  <div class="bnav-card">
+    <div class="bnav-links" id="bnav-links">
+      <a href="index.html" class="bnav-link">
+        <div class="bnav-link-thumb" style="overflow:hidden;"><img src="assets/6.jpg" style="width:100%;height:100%;object-fit:cover;"></div>
+        <span class="bnav-link-label">HOME</span>
+      </a>
+      <div class="bnav-divider"></div>
+      <a href="index.html#work" class="bnav-link">
+        <div class="bnav-link-thumb" style="overflow:hidden;"><img src="assets/the%20travel%20tribe%201.avif" style="width:100%;height:100%;object-fit:cover;"></div>
+        <span class="bnav-link-label">WORK</span>
+      </a>
+      <div class="bnav-divider"></div>
+    </div>
+    <div class="bnav-bar">
+      <div class="bnav-identity">
+        <div class="bnav-avatar"><video src="assets/elisa%20memoji.mov" autoplay loop muted playsinline style="width:100%;height:100%;object-fit:cover;border-radius:14px;"></video></div>
+        <div>
+          <span class="bnav-name">ELISA<br>COSE</span>
+          <div class="bnav-role">
+            <div class="bnav-ticker-track">
+              <span>PRODUCT DESIGNER · MARKETER · CONTENT CREATOR · PINTERESTOHOLIC ·&nbsp;</span>
+              <span>PRODUCT DESIGNER · MARKETER · CONTENT CREATOR · PINTERESTOHOLIC ·&nbsp;</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="bnav-toggle" id="bnav-toggle" aria-label="Toggle menu">
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+  const bnavToggle = document.getElementById('bnav-toggle');
+  const bnavLinks  = document.getElementById('bnav-links');
+  let navOpen = false;
+  gsap.set(bnavLinks, { height: 0 });
+  document.addEventListener('click', (e) => {
+    if (navOpen && !document.getElementById('bottom-nav').contains(e.target)) {
+      navOpen = false;
+      gsap.to(bnavLinks, { height: 0, duration: 0.35, ease: 'power3.inOut' });
+      gsap.to('#bnav-toggle span:nth-child(1)', { rotate: 0, y: 0, duration: 0.3, ease: 'power2.inOut' });
+      gsap.to('#bnav-toggle span:nth-child(2)', { rotate: 0, y: 0, width: 16, duration: 0.3, ease: 'power2.inOut' });
+    }
+  });
+
+  // ── Lightbox ────────────────────────────────────────────────────────────────
+  const lightbox     = document.getElementById('lightbox');
+  const lightboxImg  = document.getElementById('lightbox-img');
+  const lightboxClose = document.getElementById('lightbox-close');
+
+  document.querySelectorAll('.cs-zoomable').forEach(img => {
+    img.addEventListener('click', () => {
+      lightboxImg.src = img.src;
+      lightboxImg.alt = img.alt;
+      lightbox.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    });
+  });
+
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  lightboxClose.addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+  // ── Nav toggle ───────────────────────────────────────────────────────────────
+  bnavToggle.addEventListener('click', () => {
+    navOpen = !navOpen;
+    if (navOpen) {
+      gsap.set(bnavLinks, { height: 'auto' });
+      const fullH = bnavLinks.offsetHeight;
+      gsap.fromTo(bnavLinks, { height: 0 }, { height: fullH, duration: 0.45, ease: 'power3.inOut' });
+      gsap.to('#bnav-toggle span:nth-child(1)', { rotate: 45,  y:  6, duration: 0.3, ease: 'power2.inOut' });
+      gsap.to('#bnav-toggle span:nth-child(2)', { rotate: -45, y: -3, width: 22, duration: 0.3, ease: 'power2.inOut' });
+    } else {
+      gsap.to(bnavLinks, { height: 0, duration: 0.35, ease: 'power3.inOut' });
+      gsap.to('#bnav-toggle span:nth-child(1)', { rotate: 0, y: 0, duration: 0.3, ease: 'power2.inOut' });
+      gsap.to('#bnav-toggle span:nth-child(2)', { rotate: 0, y: 0, width: 16, duration: 0.3, ease: 'power2.inOut' });
+    }
+  });
+</script>
+
+</body>
+</html>

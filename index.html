@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elisa Cose — Portfolio</title>
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Arial Black', 'Arial', sans-serif;
+      background: #ffffff;
+      overflow-x: hidden;
+      color: #000;
+    }
+
+    /* ─────────────────────────────────────────
+       HERO — sticky container + stacking cards
+    ───────────────────────────────────────── */
+    #hero {
+      position: relative;
+      height: 380vh; /* scroll runway */
+    }
+
+    .hero-sticky {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* The ELISA COSE title — always on top */
+    .hero-title {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+      pointer-events: none;
+      mix-blend-mode: difference;
+    }
+
+    .hero-title h1 {
+      font-size: clamp(64px, 22vw, 220px);
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 0.85;
+      text-align: center;
+      letter-spacing: -0.08em;
+      color: #fff;
+      user-select: none;
+    }
+
+    /* Cards container — fills entire sticky area */
+    .cards-container {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+    }
+
+    /* Each card fills the full viewport */
+    .scroll-card {
+      position: absolute;
+      inset: 0;
+      border-radius: 28px;
+      background: #d9d9d9;
+      transform-origin: top center; /* scales from the top edge */
+      will-change: transform;
+    }
+
+    /* Stack order: card1 = back, card3 = front */
+    #card1 { z-index: 1; background: #111; }
+    #card2 { z-index: 2; background: #222; }
+    #card3 { z-index: 3; background: #333; }
+
+    /* ─────────────────────────────────────────
+       BOTTOM NAV
+    ───────────────────────────────────────── */
+    #bottom-nav {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      width: min(400px, calc(100vw - 40px));
+    }
+
+    .bnav-card {
+      background: #ebebeb;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.14), 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    /* ── Expandable nav links (hidden by default) ── */
+    .bnav-links {
+      overflow: hidden;
+      height: 0;
+    }
+
+    .bnav-link {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 18px;
+      text-decoration: none;
+      color: #000;
+      transition: background 0.15s;
+    }
+    .bnav-link:hover { background: rgba(0,0,0,0.04); }
+
+    .bnav-link-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      background: #d0d0d0;
+      flex-shrink: 0;
+    }
+
+    .bnav-link-label {
+      font-size: clamp(26px, 7vw, 36px);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .bnav-divider {
+      height: 1px;
+      background: #d8d8d8;
+      margin: 0 18px;
+    }
+
+    /* ── Identity bar (always visible) ── */
+    .bnav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+    }
+
+    .bnav-identity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .bnav-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: #fff;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      line-height: 1;
+      overflow: hidden;
+    }
+
+    .bnav-name {
+      display: block;
+      font-size: 15px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      color: #000;
+    }
+
+    .bnav-role {
+      display: block;
+      overflow: hidden;
+      width: 160px;
+      margin-top: 3px;
+    }
+
+    .bnav-ticker-track {
+      display: flex;
+      width: max-content;
+      animation: bnav-ticker 12s linear infinite;
+    }
+
+    .bnav-ticker-track span {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #555;
+      white-space: nowrap;
+      padding-right: 28px;
+    }
+
+    @keyframes bnav-ticker {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .bnav-toggle {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: flex-end;
+    }
+
+    .bnav-toggle span {
+      display: block;
+      height: 2px;
+      background: #000;
+      border-radius: 2px;
+      transition: width 0.2s;
+    }
+    .bnav-toggle span:nth-child(1) { width: 22px; }
+    .bnav-toggle span:nth-child(2) { width: 16px; }
+
+    .bnav-toggle:hover span { width: 22px; }
+
+    /* ─────────────────────────────────────────
+       TAGLINE — line-by-line grey → black wipe
+    ───────────────────────────────────────── */
+    #tagline-section {
+      min-height: 100vh;
+      padding: 0 28px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tagline-lines {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    /* Each line is a relative container */
+    .tl-line {
+      position: relative;
+      display: block;
+      text-align: center;
+    }
+
+    /* Grey base text */
+    .tl-base {
+      display: block;
+      font-size: clamp(30px, 10vw, 62px);
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 1.06;
+      text-align: center;
+      color: #d0d0d0;
+      letter-spacing: -1px;
+      white-space: nowrap;
+    }
+
+    /* Black reveal — overlaid, clipped left→right */
+    .tl-reveal {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: block;
+      font-size: clamp(30px, 10vw, 62px);
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 1.06;
+      text-align: center;
+      color: #000;
+      letter-spacing: -1px;
+      white-space: nowrap;
+      clip-path: inset(0 100% 0 0); /* starts fully hidden */
+      will-change: clip-path;
+    }
+
+    .tagline-emoji {
+      display: inline-block;
+      font-style: normal;
+    }
+
+    .tagline-icon {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      vertical-align: -0.15em;
+      object-fit: contain;
+      animation: icon-rock 3s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    /* Offset the figma icon so they don't rock in sync */
+    .tl-line:nth-child(3) .tagline-icon {
+      animation-delay: -1.5s;
+    }
+
+    @keyframes icon-rock {
+      0%, 100% { transform: rotate(-12deg) translateY(1px); }
+      50%       { transform: rotate(12deg)  translateY(-2px); }
+    }
+
+    /* ─────────────────────────────────────────
+       EMAIL LINK
+    ───────────────────────────────────────── */
+    .email-link-wrap {
+      text-align: center;
+      padding: 0 28px 60px;
+    }
+
+    .email-link {
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: #000;
+      border-bottom: 1.5px solid #000;
+      padding-bottom: 2px;
+      transition: opacity 0.2s;
+    }
+    .email-link:hover { opacity: 0.5; }
+
+    /* ─────────────────────────────────────────
+       WORK HEADER
+    ───────────────────────────────────────── */
+    .work-section {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: #f5f5f5;
+      padding: 40px 20px;
+      box-sizing: border-box;
+    }
+
+    .work-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 16px;
+    }
+
+    .work-label,
+    .work-year {
+      font-size: clamp(48px, 12vw, 100px);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: #111;
+    }
+
+    /* ─────────────────────────────────────────
+       PORTFOLIO GRID
+    ───────────────────────────────────────── */
+    .portfolio-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* Asymmetric layout — mirrors itself row to row */
+    .grid-item:nth-child(1) { grid-column: 1 / 4; } /* wide left  */
+    .grid-item:nth-child(2) { grid-column: 4 / 6; } /* narrow right */
+    .grid-item:nth-child(3) { grid-column: 1 / 3; } /* narrow left  */
+    .grid-item:nth-child(4) { grid-column: 3 / 6; } /* wide right  */
+
+    .grid-item {
+      background: #d9d9d9;
+      border-radius: 18px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-radius 0.4s ease, opacity 0.35s ease;
+    }
+
+    /* When any card is hovered — dim all siblings */
+    .portfolio-grid:has(.grid-item:hover) .grid-item {
+      opacity: 0.35;
+    }
+
+    /* The hovered card — full opacity + more rounded corners */
+    .portfolio-grid:has(.grid-item:hover) .grid-item:hover {
+      opacity: 1;
+      border-radius: 32px;
+    }
+
+    /* ─────────────────────────────────────────
+       SKILLS SECTION
+    ───────────────────────────────────────── */
+    /* Outer card */
+    .skills-section {
+      margin: 20px;
+      background: #161616;
+      border-radius: 28px;
+      padding: 28px;
+      color: #fff;
+    }
+
+    .skills-header {
+      display: flex;
+      gap: 28px;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+
+    .skills-label {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #fff;
+      white-space: nowrap;
+      padding-top: 4px;
+    }
+
+    .skills-intro {
+      font-size: clamp(13px, 1.8vw, 17px);
+      font-weight: 700;
+      line-height: 1.45;
+      color: #fff;
+      max-width: 680px;
+    }
+
+    /* Each skill row */
+    .skill-row {
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 180px);
+      align-items: start;
+      gap: 24px;
+      padding: 28px 0;
+      border-top: 1px solid #333;
+    }
+
+    .skill-row:first-of-type {
+      border-top: none;
+    }
+
+    .skill-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: #666;
+      letter-spacing: 0.5px;
+    }
+
+    .skill-title {
+      font-size: clamp(22px, 4vw, 40px);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -0.03em;
+      color: #fff;
+      line-height: 1;
+    }
+
+    .skill-body {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .skill-desc {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.5;
+      color: #999;
+      max-width: 300px;
+    }
+
+    .skill-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .skill-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #ccc;
+      border: 1px solid #3a3a3a;
+      border-radius: 999px;
+      padding: 5px 12px;
+    }
+
+    .skill-img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #d9d9d9;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .skill-img img, .skill-img video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border-radius: 14px;
+    }
+
+    /* ─────────────────────────────────────────
+       FOOTER
+    ───────────────────────────────────────── */
+    footer {
+      padding: 40px 24px 0;
+      background: #fff;
+    }
+
+    .footer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .footer-nav-links {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .footer-nav-links a {
+      font-size: clamp(13px, 2vw, 16px);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: #000;
+      line-height: 1.4;
+      transition: opacity 0.2s;
+    }
+    .footer-nav-links a:hover { opacity: 0.4; }
+
+    .footer-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .footer-resume {
+      font-size: clamp(13px, 2vw, 16px);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: #000;
+      transition: opacity 0.2s;
+    }
+    .footer-resume:hover { opacity: 0.4; }
+
+    .footer-social {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .footer-social a {
+      text-decoration: none;
+      color: #000;
+      transition: opacity 0.2s;
+    }
+    .footer-social a:hover { opacity: 0.4; }
+
+    .footer-wordmark {
+      font-size: 100px; /* JS will resize to fit exactly */
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -0.04em;
+      line-height: 0.85;
+      color: #000;
+      white-space: nowrap;
+      padding-bottom: 12px;
+      display: block;
+      overflow: hidden;
+    }
+
+    /* Social icon SVGs */
+    .icon-svg {
+      width: 16px;
+      height: 16px;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    /* ─────────────────────────────────────────
+       CUSTOM CURSOR LABEL (work grid)
+    ───────────────────────────────────────── */
+    #cursor-label {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      background: #000;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      white-space: nowrap;
+    }
+
+    .grid-item { cursor: none; }
+    .grid-item[data-href=""] { cursor: default; }
+
+    /* GSAP char split — each char becomes inline-block so transforms work */
+    .gsap-char {
+      display: inline-block;
+      will-change: transform, opacity;
+    }
+
+    /* Clip container for masked char reveals */
+    .char-clip {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     HERO — stacking cards + static title
+═══════════════════════════════════════ -->
+<section id="hero">
+  <div class="hero-sticky">
+
+    <!-- Cards (behind title) -->
+    <div class="cards-container">
+      <div class="scroll-card" id="card1"><video src="assets/Rect%20Demo%20Figma.mov" autoplay loop muted playsinline style="width:100%;height:100%;object-fit:cover;border-radius:28px;display:block;"></video></div>
+      <div class="scroll-card" id="card2"><img src="assets/mockuuups-macbook-air-mockup-on-an-adjustable-stand.jpeg" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:28px;display:block;"></div>
+      <div class="scroll-card" id="card3" style="overflow:hidden;"><img src="assets/portfolio%20screen.png" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:28px;display:block;filter:brightness(0.65);"></div>
+    </div>
+
+    <!-- Title — always on top -->
+    <div class="hero-title">
+      <h1>ELISA<br>COSE</h1>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     BOTTOM NAV
+═══════════════════════════════════════ -->
+<div id="bottom-nav">
+  <div class="bnav-card">
+
+    <!-- Expandable links -->
+    <div class="bnav-links" id="bnav-links">
+      <a href="#hero" class="bnav-link">
+        <div class="bnav-link-thumb" style="overflow:hidden;"><img src="assets/6.jpg" style="width:100%;height:100%;object-fit:cover;"></div>
+        <span class="bnav-link-label">HOME</span>
+      </a>
+      <div class="bnav-divider"></div>
+      <a href="#work" class="bnav-link">
+        <div class="bnav-link-thumb" style="overflow:hidden;"><img src="assets/the%20travel%20tribe%201.avif" style="width:100%;height:100%;object-fit:cover;"></div>
+        <span class="bnav-link-label">WORK</span>
+      </a>
+      <div class="bnav-divider"></div>
+    </div>
+
+    <!-- Identity bar -->
+    <div class="bnav-bar">
+      <div class="bnav-identity">
+        <div class="bnav-avatar"><video src="assets/elisa%20memoji.mov" autoplay loop muted playsinline style="width:100%;height:100%;object-fit:cover;border-radius:14px;"></video></div>
+        <div>
+          <span class="bnav-name">ELISA<br>COSE</span>
+          <div class="bnav-role">
+            <div class="bnav-ticker-track">
+              <span>PRODUCT DESIGNER · MARKETER · CONTENT CREATOR · PINTERESTOHOLIC ·&nbsp;</span>
+              <span>PRODUCT DESIGNER · MARKETER · CONTENT CREATOR · PINTERESTOHOLIC ·&nbsp;</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="bnav-toggle" id="bnav-toggle" aria-label="Toggle menu">
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     TAGLINE — line-by-line scroll wipe
+═══════════════════════════════════════ -->
+<section id="tagline-section">
+  <div class="tagline-lines">
+
+    <!-- Line 1 -->
+    <div class="tl-line">
+      <span class="tl-base" aria-hidden="true">SOCIAL MEDIA <img class="tagline-icon" src="3dicons-instagram-dynamic-color.png" alt=""></span>
+      <span class="tl-reveal" id="tl-reveal-1">SOCIAL MEDIA <img class="tagline-icon" src="3dicons-instagram-dynamic-color.png" alt=""></span>
+    </div>
+
+    <!-- Line 2 -->
+    <div class="tl-line">
+      <span class="tl-base" aria-hidden="true">MARKETER AND</span>
+      <span class="tl-reveal" id="tl-reveal-2">MARKETER AND</span>
+    </div>
+
+    <!-- Line 3 -->
+    <div class="tl-line">
+      <span class="tl-base" aria-hidden="true">PRODUCT <img class="tagline-icon" src="3dicons-figma-dynamic-color.png" alt=""> DESIGNER</span>
+      <span class="tl-reveal" id="tl-reveal-3">PRODUCT <img class="tagline-icon" src="3dicons-figma-dynamic-color.png" alt=""> DESIGNER</span>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     WORK SECTION
+═══════════════════════════════════════ -->
+<section class="work-section" id="work">
+  <div class="work-header">
+    <span class="work-label">WORK</span>
+    <span class="work-year">'26</span>
+  </div>
+  <div class="portfolio-grid">
+    <div class="grid-item" data-title="UI DESIGN"         data-href="case-study-brand-identity.html"><video src="assets/Rect%20Demo%20Figma.mov" autoplay loop muted playsinline style="width:100%;height:100%;object-fit:cover;display:block;"></video></div>
+    <div class="grid-item" data-title="COMING SOON..." data-href=""><img src="assets/portfolio%20screen.png" alt="" style="width:100%;height:100%;object-fit:cover;display:block;"></div>
+    <div class="grid-item" data-title="UGC CAMPAIGNS"  data-href="https://elisaxmaria.my.canva.site/lmaoelisa-ugc" style="position:relative;"><img src="assets/ugc.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;"></div>
+    <div class="grid-item" data-title="THE TRAVEL TRIBE"  data-href="case-study-ui-design.html"><video src="assets/TTT%20ELISA%20COSE%20TRIM.mp4" autoplay loop muted playsinline style="width:100%;height:100%;object-fit:cover;display:block;"></video></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     SKILLS
+═══════════════════════════════════════ -->
+<section class="skills-section">
+
+  <div class="skills-header">
+    <span class="skills-label">SKILLS</span>
+    <p class="skills-intro">Evolving with every brief and built for impact, my process spans social media, design, and brand strategy — aligning vision with execution to bring clarity and edge to every project.</p>
+  </div>
+
+  <div class="skill-row">
+    <span class="skill-num">01</span>
+    <span class="skill-title">SOCIAL MEDIA</span>
+    <div class="skill-body">
+      <p class="skill-desc">Building engaged communities through content that connects — from strategy and scheduling to analytics and growth.</p>
+      <div class="skill-tags">
+        <span class="skill-tag">CONTENT STRATEGY</span>
+        <span class="skill-tag">CAMPAIGNS</span>
+        <span class="skill-tag">ANALYTICS</span>
+        <span class="skill-tag">COMMUNITY</span>
+      </div>
+    </div>
+    <div class="skill-img"><video src="assets/TTT%20ELISA%20COSE%20TRIM.mp4" autoplay muted loop playsinline></video></div>
+  </div>
+
+  <div class="skill-row">
+    <span class="skill-num">02</span>
+    <span class="skill-title">PRODUCT DESIGN</span>
+    <div class="skill-body">
+      <p class="skill-desc">Designing engaging digital experiences that combine brand strategy and creativity with UX insights to deliver functionality and ease of use.</p>
+      <div class="skill-tags">
+        <span class="skill-tag">WIREFRAMING</span>
+        <span class="skill-tag">UI</span>
+        <span class="skill-tag">UX</span>
+        <span class="skill-tag">PROTOTYPING</span>
+      </div>
+    </div>
+    <div class="skill-img"><video src="assets/Rect%20Demo%20Figma.mov" autoplay muted loop playsinline></video></div>
+  </div>
+
+  <div class="skill-row">
+    <span class="skill-num">03</span>
+    <span class="skill-title">BRAND STRATEGY</span>
+    <div class="skill-body">
+      <p class="skill-desc">Crafting identities that are distinctive and durable — rooted in purpose, expressed through every visual and verbal touchpoint.</p>
+      <div class="skill-tags">
+        <span class="skill-tag">IDENTITY DESIGN</span>
+        <span class="skill-tag">ART DIRECTION</span>
+        <span class="skill-tag">BRAND GUIDELINES</span>
+      </div>
+    </div>
+    <div class="skill-img"><img src="assets/mockuuups-macbook-air-mockup-on-an-adjustable-stand.jpeg" alt="Brand Strategy"></div>
+  </div>
+
+</section>
+
+<!-- ══════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════ -->
+<footer>
+  <div class="footer-top">
+
+    <div class="footer-nav-links">
+      <a href="#">HOME</a>
+      <a href="#">WORK</a>
+      <a href="mailto:elisamariacose@gmail.com">EMAIL ME</a>
+    </div>
+
+    <div class="footer-right">
+      <a href="https://emariac.github.io/resume/" target="_blank" class="footer-resume">RESUME</a>
+      <div class="footer-social">
+        <a href="#" aria-label="LinkedIn">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.35-1.85 3.58 0 4.24 2.36 4.24 5.43v6.31zM5.34 7.43a2.06 2.06 0 110-4.12 2.06 2.06 0 010 4.12zm1.78 13.02H3.56V9h3.56v11.45zM22.22 0H1.77C.8 0 0 .77 0 1.73v20.54C0 23.23.8 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/>
+          </svg>
+        </a>
+        <a href="#" aria-label="TikTok">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.75a8.2 8.2 0 004.79 1.53V6.84a4.85 4.85 0 01-1.02-.15z"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+
+  </div>
+  <div class="footer-wordmark">ELISA COSE</div>
+</footer>
+
+<!-- Custom cursor label -->
+<div id="cursor-label"></div>
+
+<!-- ══════════════════════════════════════
+     GSAP + ScrollTrigger
+═══════════════════════════════════════ -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<script>
+  // ─── Helpers (for manual card animation) ───────────────────────────────────
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  // ─── Hero card animation (manual scroll — fine-tuned stacking) ─────────────
+  const hero  = document.getElementById('hero');
+  const card1 = document.getElementById('card1');
+  const card2 = document.getElementById('card2');
+  const card3 = document.getElementById('card3');
+
+  card2.style.transform = 'translateY(100vh)';
+  card3.style.transform = 'translateY(100vh)';
+
+  const PHASE_A_END   = 0.48;
+  const PHASE_B_START = 0.48;
+  const PHASE_B_END   = 0.96;
+  const SCALE_STEP    = 0.08;
+
+  function updateCards() {
+    const heroTop   = hero.getBoundingClientRect().top;
+    const heroH     = hero.offsetHeight;
+    const vh        = window.innerHeight;
+    const progress  = clamp(-heroTop / (heroH - vh), 0, 1);
+    const phaseA    = clamp(progress / PHASE_A_END, 0, 1);
+    const phaseB    = clamp((progress - PHASE_B_START) / (PHASE_B_END - PHASE_B_START), 0, 1);
+    const eA = easeOutCubic(phaseA);
+    const eB = easeOutCubic(phaseB);
+
+    const c1Scale = lerp(lerp(1, 1 - SCALE_STEP, eA), 1 - SCALE_STEP * 2, eB);
+    card1.style.transform = `scale(${c1Scale.toFixed(4)})`;
+
+    const c2Y = lerp(100, 0, eA);
+    card2.style.transform = `translateY(${c2Y.toFixed(2)}vh) scale(${lerp(1, 1 - SCALE_STEP, eB).toFixed(4)})`;
+
+    card3.style.transform = `translateY(${lerp(100, 0, eB).toFixed(2)}vh)`;
+  }
+
+  window.addEventListener('scroll', updateCards, { passive: true });
+  window.addEventListener('resize', updateCards, { passive: true });
+  updateCards();
+
+  // ─── GSAP ScrollTrigger setup ──────────────────────────────────────────────
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Utility: split a text element into per-char spans wrapped in clip containers
+  function splitChars(el) {
+    const text = el.textContent;
+    el.innerHTML = text.split('').map(ch =>
+      ch === ' '
+        ? ' '
+        : `<span class="char-clip"><span class="gsap-char">${ch}</span></span>`
+    ).join('');
+    return el.querySelectorAll('.gsap-char');
+  }
+
+  // ── 1. Tagline: line-by-line clip-path wipe, scrubbed to scroll ─────────────
+  const taglineTL = gsap.timeline({
+    scrollTrigger: {
+      trigger: '#tagline-section',
+      start: 'top 55%',
+      end: 'center 20%',
+      scrub: 1.2,
+    }
+  });
+  taglineTL
+    .fromTo('#tl-reveal-1', { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', ease: 'power2.inOut', duration: 1 })
+    .fromTo('#tl-reveal-2', { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', ease: 'power2.inOut', duration: 1 }, '-=0.55')
+    .fromTo('#tl-reveal-3', { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', ease: 'power2.inOut', duration: 1 }, '-=0.55');
+
+  // ── 2. WORK header: "WORK" chars rise up, "'26" slides in from right ────────
+  const workChars = splitChars(document.querySelector('.work-label'));
+  gsap.from(workChars, {
+    y: '110%',
+    opacity: 0,
+    stagger: 0.05,
+    duration: 0.7,
+    ease: 'power3.out',
+    scrollTrigger: {
+      trigger: '.work-section',
+      start: 'top 80%',
+      toggleActions: 'play none none reverse',
+    }
+  });
+
+  gsap.from('.work-year', {
+    x: 60,
+    opacity: 0,
+    duration: 0.8,
+    ease: 'power3.out',
+    scrollTrigger: {
+      trigger: '.work-section',
+      start: 'top 80%',
+      toggleActions: 'play none none reverse',
+    }
+  });
+
+  // ── 3. Portfolio grid items: stagger fade + scale in ─────────────────────────
+  gsap.from('.grid-item', {
+    opacity: 0,
+    scale: 0.94,
+    y: 30,
+    stagger: 0.08,
+    duration: 0.7,
+    ease: 'power2.out',
+    immediateRender: false,
+    clearProps: 'opacity,scale,y',
+    scrollTrigger: {
+      trigger: '.work-section',
+      start: 'top 40%',
+      toggleActions: 'play none none none',
+    }
+  });
+
+  // ── 4. Skills intro text: words blur + fade in ───────────────────────────────
+  gsap.from('.skills-intro', {
+    opacity: 0,
+    y: 24,
+    filter: 'blur(6px)',
+    duration: 1,
+    ease: 'power2.out',
+    scrollTrigger: {
+      trigger: '.skills-section',
+      start: 'top 82%',
+      toggleActions: 'play none none reverse',
+    }
+  });
+
+  // ── 5. Skill titles: each chars rise from clip ───────────────────────────────
+  document.querySelectorAll('.skill-title').forEach((el, i) => {
+    const chars = splitChars(el);
+    gsap.from(chars, {
+      y: '110%',
+      stagger: 0.03,
+      duration: 0.55,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: el.closest('.skill-row'),
+        start: 'top 88%',
+        toggleActions: 'play none none reverse',
+      }
+    });
+  });
+
+  // ── 6. Skill rows: divider lines draw in left-to-right ──────────────────────
+  document.querySelectorAll('.skill-row').forEach(row => {
+    gsap.from(row, {
+      opacity: 0,
+      y: 20,
+      duration: 0.6,
+      ease: 'power2.out',
+      scrollTrigger: {
+        trigger: row,
+        start: 'top 90%',
+        toggleActions: 'play none none reverse',
+      }
+    });
+  });
+
+  // ── 7. Footer wordmark: chars rise from clip, left to right ─────────────────
+  const footerChars = splitChars(document.querySelector('.footer-wordmark'));
+  gsap.from(footerChars, {
+    y: '110%',
+    stagger: 0.035,
+    duration: 0.65,
+    ease: 'power3.out',
+    scrollTrigger: {
+      trigger: 'footer',
+      start: 'top 90%',
+      toggleActions: 'play none none reverse',
+    }
+  });
+
+  // ── 8. Footer wordmark: fit exactly to container width ──────────────────────
+  function fitWordmark() {
+    const wm = document.querySelector('.footer-wordmark');
+    const footer = wm.closest('footer');
+    const style = getComputedStyle(footer);
+    const availW = footer.clientWidth
+      - parseFloat(style.paddingLeft)
+      - parseFloat(style.paddingRight);
+
+    // Set reference size and shrink-wrap to natural text width for measurement
+    wm.style.fontSize = '100px';
+    wm.style.width = 'max-content';
+    const textW = wm.getBoundingClientRect().width;
+    wm.style.width = '';                   // restore block layout
+
+    const ratio = availW / textW;
+    wm.style.fontSize = Math.floor(100 * ratio) + 'px';
+  }
+
+  fitWordmark();
+  window.addEventListener('resize', fitWordmark, { passive: true });
+
+  // ── 9. Work grid: custom cursor label ────────────────────────────────────────
+  const cursorLabel = document.getElementById('cursor-label');
+  gsap.set(cursorLabel, { xPercent: -50, yPercent: -50 });
+
+  document.addEventListener('mousemove', e => {
+    gsap.to(cursorLabel, { x: e.clientX, y: e.clientY, duration: 0.12, ease: 'power2.out' });
+  });
+
+  document.querySelectorAll('.grid-item').forEach(item => {
+    item.addEventListener('mouseenter', () => {
+      cursorLabel.textContent = item.dataset.title;
+      gsap.to(cursorLabel, { opacity: 1, scale: 1, duration: 0.2, ease: 'power2.out' });
+    });
+    item.addEventListener('mouseleave', () => {
+      gsap.to(cursorLabel, { opacity: 0, scale: 0.85, duration: 0.15, ease: 'power2.in' });
+    });
+    item.addEventListener('click', () => {
+      if (!item.dataset.href) return;
+      if (item.dataset.href.startsWith('http')) {
+        window.open(item.dataset.href, '_blank');
+      } else {
+        window.location.href = item.dataset.href;
+      }
+    });
+  });
+
+  // ── 10. Bottom nav: toggle expand/collapse ───────────────────────────────────
+  const bnavToggle = document.getElementById('bnav-toggle');
+  const bnavLinks  = document.getElementById('bnav-links');
+  let navOpen = false;
+
+  // Pre-measure the natural height of the links panel
+  gsap.set(bnavLinks, { height: 0 });
+
+  document.addEventListener('click', (e) => {
+    if (navOpen && !document.getElementById('bottom-nav').contains(e.target)) {
+      navOpen = false;
+      gsap.to(bnavLinks, { height: 0, duration: 0.35, ease: 'power3.inOut' });
+      gsap.to('#bnav-toggle span:nth-child(1)', { rotate: 0, y: 0, duration: 0.3, ease: 'power2.inOut' });
+      gsap.to('#bnav-toggle span:nth-child(2)', { rotate: 0, y: 0, width: 16, duration: 0.3, ease: 'power2.inOut' });
+    }
+  });
+
+  bnavToggle.addEventListener('click', () => {
+    navOpen = !navOpen;
+
+    if (navOpen) {
+      // Measure natural height
+      gsap.set(bnavLinks, { height: 'auto' });
+      const fullH = bnavLinks.offsetHeight;
+      gsap.fromTo(bnavLinks,
+        { height: 0 },
+        { height: fullH, duration: 0.45, ease: 'power3.inOut' }
+      );
+      // Rotate hamburger lines into an X
+      gsap.to('#bnav-toggle span:nth-child(1)', { rotate: 45, y: 6, duration: 0.3, ease: 'power2.inOut' });
+      gsap.to('#bnav-toggle span:nth-child(2)', { rotate: -45, y: -3, width: 22, duration: 0.3, ease: 'power2.inOut' });
+    } else {
+      gsap.to(bnavLinks, { height: 0, duration: 0.35, ease: 'power3.inOut' });
+      gsap.to('#bnav-toggle span:nth-child(1)', { rotate: 0, y: 0, duration: 0.3, ease: 'power2.inOut' });
+      gsap.to('#bnav-toggle span:nth-child(2)', { rotate: 0, y: 0, width: 16, duration: 0.3, ease: 'power2.inOut' });
+    }
+  });
+
+</script>
+
+</body>
+</html>

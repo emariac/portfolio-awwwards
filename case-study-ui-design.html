@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Travel Tribe — Elisa Cose</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Arial Black', 'Arial', sans-serif;
+      background: #fff;
+      color: #000;
+      overflow-x: hidden;
+    }
+
+    /* ── Back nav ── */
+    .cs-nav {
+      position: fixed;
+      top: 24px;
+      left: 24px;
+      z-index: 100;
+    }
+    .cs-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: #000;
+      background: #ebebeb;
+      border-radius: 999px;
+      padding: 10px 18px;
+      transition: background 0.2s;
+    }
+    .cs-back:hover { background: #ddd; }
+    .cs-back svg { width: 12px; height: 12px; }
+
+    /* ── Hero ── */
+    .cs-hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 40px 28px;
+      background: #d9d9d9;
+    }
+    .cs-tag {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.45);
+      margin-bottom: 16px;
+    }
+    .cs-title {
+      font-size: clamp(52px, 13vw, 140px);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -0.05em;
+      line-height: 0.88;
+      color: #000;
+    }
+    .cs-meta {
+      display: flex;
+      gap: 40px;
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(0,0,0,0.15);
+    }
+    .cs-meta-item { display: flex; flex-direction: column; gap: 4px; }
+    .cs-meta-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.4);
+    }
+    .cs-meta-value {
+      font-size: 13px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+    }
+
+    /* ── Body sections ── */
+    .cs-body { padding: 80px 28px 120px; max-width: 900px; }
+
+    .cs-section { margin-bottom: 72px; }
+    .cs-section-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #999;
+      margin-bottom: 16px;
+    }
+    .cs-section-text {
+      font-size: clamp(15px, 2vw, 18px);
+      font-weight: 700;
+      line-height: 1.6;
+      color: #333;
+    }
+
+    /* Placeholder image blocks */
+    .cs-image {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #e8e8e8;
+      border-radius: 20px;
+      margin: 40px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cs-image span {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #bbb;
+    }
+
+    /* Two-col image row */
+    .cs-image-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 40px 0;
+    }
+    .cs-image-row .cs-image { margin: 0; aspect-ratio: 4/3; }
+
+    /* ── Bottom Nav ── */
+    #bottom-nav {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      width: min(400px, calc(100vw - 40px));
+    }
+    .bnav-card {
+      background: #ebebeb;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.14), 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .bnav-links { overflow: hidden; height: 0; }
+    .bnav-link {
+      display: flex; align-items: center; gap: 16px;
+      padding: 14px 18px; text-decoration: none; color: #000;
+      transition: background 0.15s;
+    }
+    .bnav-link:hover { background: rgba(0,0,0,0.04); }
+    .bnav-link-thumb {
+      width: 52px; height: 52px; border-radius: 12px;
+      background: #d0d0d0; flex-shrink: 0;
+    }
+    .bnav-link-label {
+      font-size: clamp(26px, 7vw, 36px); font-weight: 900;
+      text-transform: uppercase; letter-spacing: -0.03em; line-height: 1;
+    }
+    .bnav-divider { height: 1px; background: #d8d8d8; margin: 0 18px; }
+    .bnav-bar {
+      display: flex; align-items: center;
+      justify-content: space-between; padding: 12px 16px;
+    }
+    .bnav-identity { display: flex; align-items: center; gap: 12px; }
+    .bnav-avatar {
+      width: 52px; height: 52px; border-radius: 14px; background: #fff;
+      flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+      font-size: 30px; line-height: 1; overflow: hidden;
+    }
+    .bnav-name {
+      display: block; font-size: 15px; font-weight: 900;
+      text-transform: uppercase; letter-spacing: -0.03em;
+      line-height: 1.05; color: #000;
+    }
+    .bnav-role { display: block; overflow: hidden; width: 160px; margin-top: 3px; }
+    .bnav-ticker-track { display: flex; width: max-content; animation: bnav-ticker 12s linear infinite; }
+    .bnav-ticker-track span {
+      font-size: 9px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.4px; color: #555; white-space: nowrap; padding-right: 28px;
+    }
+    @keyframes bnav-ticker {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .bnav-toggle {
+      background: none; border: none; cursor: pointer; padding: 6px;
+      display: flex; flex-direction: column; gap: 4px; align-items: flex-end;
+    }
+    .bnav-toggle span {
+      display: block; height: 2px; background: #000;
+      border-radius: 2px; transition: width 0.2s;
+    }
+    .bnav-toggle span:nth-child(1) { width: 22px; }
+    .bnav-toggle span:nth-child(2) { width: 16px; }
+    .bnav-toggle:hover span { width: 22px; }
+  </style>
+</head>
+<body>
+
+<nav class="cs-nav">
+  <a href="index.html" class="cs-back">
+    <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 2L4 6l4 4"/>
+    </svg>
+    Back
+  </a>
+</nav>
+
+<header class="cs-hero">
+  <p class="cs-tag">Web Design · Jan 2026</p>
+  <h1 class="cs-title">THE TRAVEL<br>TRIBE</h1>
+  <div class="cs-meta">
+    <div class="cs-meta-item">
+      <span class="cs-meta-label">Role</span>
+      <span class="cs-meta-value">Web Designer</span>
+    </div>
+    <div class="cs-meta-item">
+      <span class="cs-meta-label">Tools</span>
+      <span class="cs-meta-value">Figma · Framer</span>
+    </div>
+    <div class="cs-meta-item">
+      <span class="cs-meta-label">Year</span>
+      <span class="cs-meta-value">2026</span>
+    </div>
+  </div>
+</header>
+
+<main class="cs-body">
+
+  <div class="cs-section">
+    <p class="cs-section-label">Summary</p>
+    <p class="cs-section-text">Travel Tribe is a members-only luxury travel club focused on holistic wellness, curated destinations, and exclusive cultural access. The founders needed a website that could do two things simultaneously: help investors clearly visualise the brand and long-term potential, and begin capturing email addresses for a private waitlist ahead of launch.</p>
+  </div>
+
+  <div class="cs-image" style="background:none;padding:0;">
+    <video src="assets/TTT%20ELISA%20COSE%20TRIM.mp4" autoplay loop muted playsinline style="width:100%;height:100%;object-fit:cover;border-radius:20px;display:block;"></video>
+  </div>
+
+  <div class="cs-section">
+    <p class="cs-section-label">The Problem</p>
+    <p class="cs-section-text">The site had to communicate exclusivity, luxury positioning, wellness integration, cultural depth, and scarcity — all while remaining minimal and elevated. There was no existing digital presence, so the visual language, tone, and hierarchy had to establish the brand from scratch.</p>
+  </div>
+
+  <div class="cs-image" style="background:none;padding:0;">
+    <img src="assets/the%20travel%20tribe%201.avif" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:20px;display:block;">
+  </div>
+
+  <div class="cs-section">
+    <p class="cs-section-label">The Process</p>
+    <p class="cs-section-text">Before touching layout, I mapped the emotional and informational journey the site needed to create. The goal was simple: Immersion → Clarity → Desire → Action. Because Travel Tribe is selling access and experience — not a tangible product — the site had to establish aspiration immediately. Inspired by luxury destination membership brands like The Riding Safari Club and Expys, I chose a full-bleed video hero showcasing past trips and curated experiences: immediate immersion, luxury signalling, and aspirational filtering in one decision.</p>
+  </div>
+
+  <div class="cs-image-row">
+    <div class="cs-image" style="background:none;padding:0;"><img src="assets/the%20travel%20tribe%202.avif" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:20px;display:block;"></div>
+    <div class="cs-image" style="background:none;padding:0;"><img src="assets/the%20travel%20tribe%203.webp" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:20px;display:block;"></div>
+  </div>
+
+  <div class="cs-section">
+    <p class="cs-section-label">Destinations</p>
+    <p class="cs-section-text">To showcase destinations, I avoided a generic grid layout. Instead, I drew inspiration from vintage travel postcards — reinforcing the idea of intentional, curated journeys, adding personality without compromising minimalism, and distinguishing the brand from traditional luxury resort websites. Each destination preview included subtle contextual details to hint at experience design rather than just location.</p>
+  </div>
+
+  <div class="cs-image" style="background:none;padding:0;">
+    <img src="assets/the%20travel%20tribe%204.avif" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:20px;display:block;">
+  </div>
+
+  <div class="cs-section">
+    <p class="cs-section-label">Experience Ticker</p>
+    <p class="cs-section-text">To highlight the breadth of offerings, I introduced a horizontal ticker featuring curated experiences: yacht charters in Europe, private DJ booth access, wellness retreats, and intimate events. The motion element highlighted all available experiences without taking up too much space on the home page.</p>
+  </div>
+
+  <div class="cs-image" style="background:none;padding:0;">
+    <img src="assets/the%20travel%20tribe%205.avif" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:20px;display:block;">
+  </div>
+
+  <div class="cs-section">
+    <p class="cs-section-label">Call to Action</p>
+    <p class="cs-section-text">The founders had an upcoming membership launch party. Rather than burying this, I positioned it prominently on the homepage — creating urgency, reinforcing exclusivity, and providing a tangible proof-of-concept event to increase waitlist sign-ups. The final CTA invited users to submit a membership application, framing entry as selective rather than open enrolment.</p>
+  </div>
+
+  <div class="cs-image" style="background:none;padding:0;">
+    <img src="assets/the%20travel%20tribe%206.avif" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:20px;display:block;">
+  </div>
+
+</main>
+
+
+<!-- Bottom Nav -->
+<div id="bottom-nav">
+  <div class="bnav-card">
+    <div class="bnav-links" id="bnav-links">
+      <a href="index.html" class="bnav-link">
+        <div class="bnav-link-thumb" style="overflow:hidden;"><img src="assets/6.jpg" style="width:100%;height:100%;object-fit:cover;"></div>
+        <span class="bnav-link-label">HOME</span>
+      </a>
+      <div class="bnav-divider"></div>
+      <a href="index.html#work" class="bnav-link">
+        <div class="bnav-link-thumb" style="overflow:hidden;"><img src="assets/the%20travel%20tribe%201.avif" style="width:100%;height:100%;object-fit:cover;"></div>
+        <span class="bnav-link-label">WORK</span>
+      </a>
+      <div class="bnav-divider"></div>
+    </div>
+    <div class="bnav-bar">
+      <div class="bnav-identity">
+        <div class="bnav-avatar"><video src="assets/elisa%20memoji.mov" autoplay loop muted playsinline style="width:100%;height:100%;object-fit:cover;border-radius:14px;"></video></div>
+        <div>
+          <span class="bnav-name">ELISA<br>COSE</span>
+          <div class="bnav-role">
+            <div class="bnav-ticker-track">
+              <span>PRODUCT DESIGNER · MARKETER · CONTENT CREATOR · PINTERESTOHOLIC ·&nbsp;</span>
+              <span>PRODUCT DESIGNER · MARKETER · CONTENT CREATOR · PINTERESTOHOLIC ·&nbsp;</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="bnav-toggle" id="bnav-toggle" aria-label="Toggle menu">
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+  const bnavToggle = document.getElementById('bnav-toggle');
+  const bnavLinks  = document.getElementById('bnav-links');
+  let navOpen = false;
+  gsap.set(bnavLinks, { height: 0 });
+  document.addEventListener('click', (e) => {
+    if (navOpen && !document.getElementById('bottom-nav').contains(e.target)) {
+      navOpen = false;
+      gsap.to(bnavLinks, { height: 0, duration: 0.35, ease: 'power3.inOut' });
+      gsap.to('#bnav-toggle span:nth-child(1)', { rotate: 0, y: 0, duration: 0.3, ease: 'power2.inOut' });
+      gsap.to('#bnav-toggle span:nth-child(2)', { rotate: 0, y: 0, width: 16, duration: 0.3, ease: 'power2.inOut' });
+    }
+  });
+
+  bnavToggle.addEventListener('click', () => {
+    navOpen = !navOpen;
+    if (navOpen) {
+      gsap.set(bnavLinks, { height: 'auto' });
+      const fullH = bnavLinks.offsetHeight;
+      gsap.fromTo(bnavLinks, { height: 0 }, { height: fullH, duration: 0.45, ease: 'power3.inOut' });
+      gsap.to('#bnav-toggle span:nth-child(1)', { rotate: 45,  y:  6, duration: 0.3, ease: 'power2.inOut' });
+      gsap.to('#bnav-toggle span:nth-child(2)', { rotate: -45, y: -3, width: 22, duration: 0.3, ease: 'power2.inOut' });
+    } else {
+      gsap.to(bnavLinks, { height: 0, duration: 0.35, ease: 'power3.inOut' });
+      gsap.to('#bnav-toggle span:nth-child(1)', { rotate: 0, y: 0, duration: 0.3, ease: 'power2.inOut' });
+      gsap.to('#bnav-toggle span:nth-child(2)', { rotate: 0, y: 0, width: 16, duration: 0.3, ease: 'power2.inOut' });
+    }
+  });
+</script>
+
+</body>
+</html>
